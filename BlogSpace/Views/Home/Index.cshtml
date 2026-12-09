@@ -1,0 +1,90 @@
+@model PagedResult<Post>
+@{
+    ViewData["Title"] = "Discover stories";
+}
+<section class="hero-section">
+    <div class="container py-5 py-lg-6">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="eyebrow"><i class="bi bi-stars me-2"></i>A space for curious minds</span>
+                <h1 class="display-4 fw-bold mt-3 mb-3">Ideas grow when<br><span class="text-gradient">stories are shared.</span></h1>
+                <p class="lead text-secondary mb-4">Discover fresh perspectives, share what you know, and connect with people who love good ideas.</p>
+                <form asp-controller="Home" asp-action="Index" method="get" class="search-box d-flex">
+                    <i class="bi bi-search text-secondary ms-3"></i>
+                    <input name="q" value="@ViewBag.Query" class="form-control border-0 shadow-none" placeholder="Search stories, topics and tags..." />
+                    <button class="btn btn-primary rounded-pill px-4 m-1">Search</button>
+                </form>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="hero-art">
+                    <div class="floating-note note-one"><i class="bi bi-lightbulb"></i><span>Fresh ideas</span></div>
+                    <div class="hero-circle"><i class="bi bi-journal-bookmark-fill"></i></div>
+                    <div class="floating-note note-two"><i class="bi bi-chat-heart"></i><span>Real voices</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="container py-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+        <div><span class="eyebrow">THE COMMUNITY</span><h2 class="section-title mt-2">Latest stories</h2></div>
+        <span class="text-secondary small">@Model.TotalItems stories published</span>
+    </div>
+    @if (!Model.Items.Any())
+    {
+        <div class="empty-state text-center py-5">
+            <i class="bi bi-journal-x display-4 text-secondary"></i>
+            <h3 class="mt-3">No stories found</h3>
+            <p class="text-secondary">Try another search or be the first to publish a story.</p>
+            <a asp-controller="Posts" asp-action="Create" class="btn btn-primary rounded-pill">Write a story</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+        @foreach (var post in Model.Items)
+        {
+            <div class="col-md-6 col-xl-4">
+                <article class="story-card h-100">
+                    @if (!string.IsNullOrWhiteSpace(post.CoverImageUrl))
+                    {
+                        <a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id"><img class="story-image" src="@post.CoverImageUrl" alt="@post.Title" /></a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id" class="story-image story-placeholder"><i class="bi bi-journal-richtext"></i></a>
+                    }
+                    <div class="p-4">
+                        <div class="tag-row mb-3">
+                            @foreach (var item in post.PostTags.Take(3))
+                            {
+                                <span class="tag-chip">#@item.Tag?.Name</span>
+                            }
+                        </div>
+                        <h3 class="story-title"><a asp-controller="Posts" asp-action="Details" asp-route-id="@post.Id">@post.Title</a></h3>
+                        <p class="text-secondary story-excerpt">@post.Excerpt</p>
+                        <div class="story-meta mt-4">
+                            <div class="avatar">@((post.Author?.DisplayName ?? post.Author?.UserName ?? "B").Substring(0,1).ToUpper())</div>
+                            <div class="flex-grow-1"><div class="fw-semibold small">@(post.Author?.DisplayName ?? post.Author?.UserName)</div><div class="text-secondary x-small">@post.CreatedAt.ToLocalTime().ToString("dd MMM yyyy")</div></div>
+                            <span class="text-secondary small"><i class="bi bi-heart me-1"></i>@post.Likes.Count <i class="bi bi-chat ms-2 me-1"></i>@post.Comments.Count</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+        </div>
+        @if (Model.TotalPages > 1)
+        {
+            <nav class="mt-5" aria-label="Story pages">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item @(Model.Page <= 1 ? "disabled" : "")"><a class="page-link" asp-route-page="@(Model.Page-1)" asp-route-q="@ViewBag.Query">Previous</a></li>
+                    @for (var p = 1; p <= Model.TotalPages; p++)
+                    {
+                        <li class="page-item @(p == Model.Page ? "active" : "")"><a class="page-link" asp-route-page="@p" asp-route-q="@ViewBag.Query">@p</a></li>
+                    }
+                    <li class="page-item @(Model.Page >= Model.TotalPages ? "disabled" : "")"><a class="page-link" asp-route-page="@(Model.Page+1)" asp-route-q="@ViewBag.Query">Next</a></li>
+                </ul>
+            </nav>
+        }
+    }
+</section>

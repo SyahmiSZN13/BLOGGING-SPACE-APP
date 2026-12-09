@@ -1,0 +1,12 @@
+@model PostFormViewModel
+@{ ViewData["Title"] = "Edit story"; }
+<div class="container narrow-container py-5">
+    <a asp-action="Details" asp-route-id="@Model.Id" class="back-link"><i class="bi bi-arrow-left me-1"></i> Cancel</a>
+    <div class="mt-4 mb-4"><span class="eyebrow">MAKE IT EVEN BETTER</span><h1 class="section-title mt-2">Edit story</h1></div>
+    <form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="form-panel">
+        <input asp-for="Id" type="hidden" />
+        <partial name="_PostForm" model="Model" />
+        <button class="btn btn-primary rounded-pill px-4" type="submit">Save changes</button>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

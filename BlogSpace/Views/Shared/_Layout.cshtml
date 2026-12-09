@@ -1,0 +1,60 @@
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - BlogSpace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="site-header sticky-top">
+    <nav class="navbar navbar-expand-lg container py-3">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+            <span class="brand-mark"><i class="bi bi-journal-richtext"></i></span> BlogSpace
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto ms-lg-4">
+                <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Explore</a></li>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <li class="nav-item"><a class="nav-link" asp-controller="Notifications" asp-action="Index">Notifications</a></li>
+                }
+            </ul>
+            <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <a class="btn btn-primary rounded-pill px-3" asp-controller="Posts" asp-action="Create"><i class="bi bi-plus-lg me-1"></i> Write a story</a>
+                    <span class="small text-secondary d-none d-xl-inline">@User.Identity?.Name</span>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        <button class="btn btn-light rounded-pill" type="submit">Log out</button>
+                    </form>
+                }
+                else
+                {
+                    <a class="btn btn-link text-decoration-none" asp-controller="Account" asp-action="Login">Log in</a>
+                    <a class="btn btn-primary rounded-pill px-3" asp-controller="Account" asp-action="Register">Get started</a>
+                }
+            </div>
+        </div>
+    </nav>
+</header>
+<main>
+    @RenderBody()
+</main>
+<footer class="footer mt-5">
+    <div class="container py-4 d-flex flex-column flex-md-row justify-content-between gap-2">
+        <span class="fw-bold">BlogSpace</span>
+        <span class="text-secondary small">Ideas worth sharing. © @DateTime.Now.Year BlogSpace.</span>
+    </div>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

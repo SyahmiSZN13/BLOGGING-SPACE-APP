@@ -1,0 +1,11 @@
+@model PostFormViewModel
+@{ ViewData["Title"] = "Write a story"; }
+<div class="container narrow-container py-5">
+    <a asp-controller="Home" asp-action="Index" class="back-link"><i class="bi bi-arrow-left me-1"></i> Back to stories</a>
+    <div class="mt-4 mb-4"><span class="eyebrow">YOUR NEXT BIG IDEA</span><h1 class="section-title mt-2">Write a story</h1><p class="text-secondary">Share something useful, interesting or inspiring.</p></div>
+    <form asp-action="Create" method="post" class="form-panel">
+        <partial name="_PostForm" model="Model" />
+        <button class="btn btn-primary rounded-pill px-4" type="submit">Publish story <i class="bi bi-arrow-right ms-1"></i></button>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

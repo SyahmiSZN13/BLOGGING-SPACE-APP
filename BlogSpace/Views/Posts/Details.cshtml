@@ -1,0 +1,56 @@
+@model Post
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = Model.Title;
+    var currentId = UserManager.GetUserId(User);
+    var isOwner = currentId == Model.AuthorId;
+}
+<article class="container article-container py-5">
+    <a asp-controller="Home" asp-action="Index" class="back-link"><i class="bi bi-arrow-left me-1"></i> All stories</a>
+    <div class="article-heading mt-4">
+        <div class="tag-row mb-3">@foreach (var tag in Model.PostTags) { <span class="tag-chip">#@tag.Tag?.Name</span> }</div>
+        <h1 class="display-5 fw-bold">@Model.Title</h1>
+        <p class="lead text-secondary mt-3">@Model.Excerpt</p>
+        <div class="story-meta my-4">
+            <div class="avatar avatar-lg">@((Model.Author?.DisplayName ?? Model.Author?.UserName ?? "B").Substring(0,1).ToUpper())</div>
+            <div><div class="fw-semibold">@(Model.Author?.DisplayName ?? Model.Author?.UserName)</div><div class="text-secondary small">@Model.CreatedAt.ToLocalTime().ToString("dd MMM yyyy") · @(Model.UpdatedAt.HasValue ? "Updated" : "Published")</div></div>
+            @if (isOwner)
+            {
+                <div class="ms-auto d-flex gap-2"><a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm rounded-pill">Edit</a><form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Delete this story permanently?')"><button class="btn btn-outline-danger btn-sm rounded-pill">Delete</button></form></div>
+            }
+        </div>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Model.CoverImageUrl)) { <img src="@Model.CoverImageUrl" class="article-cover" alt="@Model.Title" /> }
+    <div class="article-content mt-5">@foreach (var paragraph in Model.Content.Split('\n', StringSplitOptions.RemoveEmptyEntries)) { <p>@paragraph</p> }</div>
+    <div class="article-actions border-top border-bottom py-3 my-5 d-flex align-items-center gap-3">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-action="Like" asp-route-id="@Model.Id" method="post"><button class="btn @(ViewBag.IsLiked ? "btn-danger" : "btn-outline-danger") rounded-pill"><i class="bi bi-heart-fill me-1"></i> @(ViewBag.IsLiked ? "Liked" : "Like") · @Model.Likes.Count</button></form>
+        }
+        else { <a asp-controller="Account" asp-action="Login" class="btn btn-outline-danger rounded-pill"><i class="bi bi-heart me-1"></i> Like · @Model.Likes.Count</a> }
+        <span class="text-secondary"><i class="bi bi-chat-left-text me-1"></i>@Model.Comments.Count comments</span>
+    </div>
+    <section class="comments-section">
+        <h3 class="fw-bold mb-4">Conversation <span class="text-secondary fs-6">(@Model.Comments.Count)</span></h3>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <form asp-action="Comment" method="post" class="comment-form mb-4">
+                <input type="hidden" name="PostId" value="@Model.Id" />
+                <textarea name="Body" class="form-control" rows="3" maxlength="1000" required placeholder="Add something thoughtful to the conversation..."></textarea>
+                <div class="text-end mt-2"><button class="btn btn-primary rounded-pill px-4">Post comment</button></div>
+            </form>
+        }
+        else { <div class="alert alert-light border">Please <a asp-controller="Account" asp-action="Login">log in</a> to join the conversation.</div> }
+        @foreach (var comment in Model.Comments.OrderByDescending(c => c.CreatedAt))
+        {
+            <div class="comment-item">
+                <div class="avatar">@((comment.Author?.DisplayName ?? comment.Author?.UserName ?? "U").Substring(0,1).ToUpper())</div>
+                <div class="flex-grow-1"><div class="d-flex flex-wrap gap-2 align-items-center"><strong>@(comment.Author?.DisplayName ?? comment.Author?.UserName)</strong><span class="text-secondary x-small">@comment.CreatedAt.ToLocalTime().ToString("dd MMM, HH:mm")</span></div><p class="mb-1 mt-2 comment-body">@comment.Body</p></div>
+                @if (currentId == comment.AuthorId || isOwner)
+                {
+                    <form asp-action="DeleteComment" asp-route-id="@comment.Id" method="post"><button class="btn btn-sm btn-link text-danger" title="Delete comment"><i class="bi bi-trash"></i></button></form>
+                }
+            </div>
+        }
+    </section>
+</article>

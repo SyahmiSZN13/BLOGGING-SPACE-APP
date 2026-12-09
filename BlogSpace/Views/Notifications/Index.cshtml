@@ -1,0 +1,17 @@
+@model List<Notification>
+@{ ViewData["Title"] = "Notifications"; }
+<div class="container narrow-container py-5">
+    <span class="eyebrow">STAY IN THE LOOP</span><h1 class="section-title mt-2 mb-4">Notifications</h1>
+    @if (!Model.Any()) { <div class="empty-state text-center py-5"><i class="bi bi-bell-slash display-4 text-secondary"></i><h3 class="mt-3">You're all caught up</h3><p class="text-secondary">Likes and comments on your stories will appear here.</p></div> }
+    else {
+        <div class="notification-list">
+        @foreach (var item in Model) {
+            <a href="@(item.Link ?? "#")" class="notification-item text-decoration-none">
+                <span class="notification-icon"><i class="bi bi-bell"></i></span>
+                <span class="flex-grow-1"><span class="d-block text-dark">@item.Message</span><span class="small text-secondary">@item.CreatedAt.ToLocalTime().ToString("dd MMM yyyy, HH:mm")</span></span>
+                <i class="bi bi-chevron-right text-secondary"></i>
+            </a>
+        }
+        </div>
+    }
+</div>
